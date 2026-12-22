@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0b0c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Myo Teleprompter</title>
+  <meta name="description" content="Free teleprompter. Paste text, read, and record video in your browser." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="styles.css?v=11" />
+</head>
+<body>
+  <div id="app">
+    <!-- Home: write script -->
+    <section id="screen-home" class="screen" aria-labelledby="home-title">
+      <header class="topbar">
+        <div>
+          <p class="brand">Myo</p>
+          <h1 id="home-title">Teleprompter</h1>
+        </div>
+        <p class="badge">Free</p>
+      </header>
+
+      <label class="label" for="script">আপনার লেখা</label>
+      <textarea
+        id="script"
+        class="script"
+        placeholder="এখানে স্ক্রিপ্ট পেস্ট করুন বা লিখুন…"
+        rows="8"
+        spellcheck="true"
+      ></textarea>
+
+      <div class="controls-grid">
+        <label class="slider-field">
+          <span>গতি <strong id="speed-val">40</strong></span>
+          <input id="speed" type="range" min="10" max="120" value="40" />
+        </label>
+        <label class="slider-field">
+          <span>ফন্ট সাইজ <strong id="font-val">32</strong></span>
+          <input id="font" type="range" min="20" max="72" value="32" />
+        </label>
+      </div>
+
+      <p class="hint">শুরু করলে ক্যামেরা ও মাইক অনুমতি চাইবে। Chrome বা Edge ব্যবহার করুন। Cursor-এর ভিতরের ব্রাউজারে ক্যামেরা প্রিভিউ নাও আসতে পারে।</p>
+
+      <div class="home-actions">
+        <button id="btn-start" class="btn btn-primary" type="button">শুরু করুন</button>
+      </div>
+    </section>
+
+    <!-- Studio: camera + scrolling text -->
+    <section id="screen-studio" class="screen hidden" aria-label="Recording studio" hidden>
+      <video id="preview" class="preview" playsinline muted autoplay disablepictureinpicture></video>
+      <div class="scrim" aria-hidden="true"></div>
+      <div class="guide" aria-hidden="true"></div>
+
+      <div id="prompter" class="prompter" aria-live="off">
+        <div id="prompter-text" class="prompter-text"></div>
+      </div>
+
+      <div class="studio-top">
+        <button id="btn-back" class="btn btn-ghost" type="button">ফিরে যান</button>
+        <span id="rec-status" class="rec-status hidden">● রেকর্ড হচ্ছে</span>
+      </div>
+
+      <div class="studio-bottom">
+        <div class="studio-row">
+          <button id="btn-slower" class="btn btn-round" type="button" aria-label="ধীরে">−</button>
+          <button id="btn-pause" class="btn btn-round" type="button">পজ</button>
+          <button id="btn-faster" class="btn btn-round" type="button" aria-label="দ্রুত">+</button>
+        </div>
+        <div class="studio-row">
+          <button id="btn-record" class="btn btn-record" type="button" aria-label="রেকর্ড">●</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Done: preview + download -->
+    <section id="screen-done" class="screen hidden" aria-labelledby="done-title" hidden>
+      <header class="topbar">
+        <div>
+          <p class="brand">Myo</p>
+          <h1 id="done-title">রেকর্ডিং শেষ</h1>
+        </div>
+      </header>
+      <video id="playback" class="playback" controls playsinline preload="auto"></video>
+      <a id="btn-download" class="btn btn-primary" download="myo-recording.webm">ভিডিও সেভ করুন</a>
+      <button id="btn-again" class="btn btn-ghost" type="button">আবার রেকর্ড</button>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="app.js?v=11"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "Myo Teleprompter",
+  "short_name": "Myo",
+  "description": "Free teleprompter with camera recording. Works in the browser on phone and computer.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0b0c",
+  "theme_color": "#0b0b0c",
+  "lang": "bn",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
