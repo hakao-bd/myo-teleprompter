@@ -88,19 +88,145 @@
     return (version === 1 ? view.getUint32(mdhd.payload + 20) : view.getUint32(mdhd.payload + 12)) || 1000;
   }
 
-  function writeDuration(bytes, box, duration, kind) {
-    const copy = sliceBox(bytes, box);
-    const view = viewOf(copy);
-    const version = copy[box.header];
-    if (kind === "tkhd") {
-      if (version === 1) view.setBigUint64(box.header + 28, BigInt(duration));
-      else view.setUint32(box.header + 20, duration >>> 0);
-    } else if (version === 1) {
-      view.setBigUint64(box.header + 24, BigInt(duration));
-    } else {
-      view.setUint32(box.header + 16, duration >>> 0);
+  function mp4Now() {
+    return Math.floor(Date.now() / 1000) + 2082844800;
+  }
+
+  function readMovieHeader(bytes, box) {
+    const view = viewOf(bytes);
+    const version = bytes[box.payload];
+    if (version === 1) {
+      return {
+        creation: Number(view.getBigUint64(box.payload + 4)) || mp4Now(),
+        modification: Number(view.getBigUint64(box.payload + 12)) || mp4Now(),
+        timescale: view.getUint32(box.payload + 20) || 1000,
+        rate: view.getUint32(box.payload + 32) || 0x00010000,
+        volume: view.getUint16(box.payload + 36),
+        matrix: bytes.slice(box.payload + 48, box.payload + 84),
+        nextTrack: view.getUint32(box.payload + 108) || 3,
+      };
     }
-    return copy;
+    return {
+      creation: view.getUint32(box.payload + 4) || mp4Now(),
+      modification: view.getUint32(box.payload + 8) || mp4Now(),
+      timescale: view.getUint32(box.payload + 12) || 1000,
+      rate: view.getUint32(box.payload + 20) || 0x00010000,
+      volume: view.getUint16(box.payload + 24),
+      matrix: bytes.slice(box.payload + 36, box.payload + 72),
+      nextTrack: view.getUint32(box.payload + 96) || 3,
+    };
+  }
+
+  function readTrackHeader(bytes, box) {
+    const view = viewOf(bytes);
+    const version = bytes[box.payload];
+    if (version === 1) {
+      return {
+        creation: Number(view.getBigUint64(box.payload + 4)) || mp4Now(),
+        modification: Number(view.getBigUint64(box.payload + 12)) || mp4Now(),
+        trackId: view.getUint32(box.payload + 20),
+        layer: view.getUint16(box.payload + 44),
+        alternate: view.getUint16(box.payload + 46),
+        volume: view.getUint16(box.payload + 48),
+        matrix: bytes.slice(box.payload + 52, box.payload + 88),
+        width: view.getUint32(box.payload + 88),
+        height: view.getUint32(box.payload + 92),
+      };
+    }
+    return {
+      creation: view.getUint32(box.payload + 4) || mp4Now(),
+      modification: view.getUint32(box.payload + 8) || mp4Now(),
+      trackId: view.getUint32(box.payload + 12),
+      layer: view.getUint16(box.payload + 32),
+      alternate: view.getUint16(box.payload + 34),
+      volume: view.getUint16(box.payload + 36),
+      matrix: bytes.slice(box.payload + 40, box.payload + 76),
+      width: view.getUint32(box.payload + 76),
+      height: view.getUint32(box.payload + 80),
+    };
+  }
+
+  function readMediaHeader(bytes, box) {
+    const view = viewOf(bytes);
+    const version = bytes[box.payload];
+    if (version === 1) {
+      return {
+        creation: Number(view.getBigUint64(box.payload + 4)) || mp4Now(),
+        modification: Number(view.getBigUint64(box.payload + 12)) || mp4Now(),
+        timescale: view.getUint32(box.payload + 20) || 1000,
+        language: view.getUint16(box.payload + 32),
+      };
+    }
+    return {
+      creation: view.getUint32(box.payload + 4) || mp4Now(),
+      modification: view.getUint32(box.payload + 8) || mp4Now(),
+      timescale: view.getUint32(box.payload + 12) || 1000,
+      language: view.getUint16(box.payload + 20),
+    };
+  }
+
+  function makeMvhd(header, duration) {
+    const payload = new Uint8Array(96);
+    const view = viewOf(payload);
+    view.setUint32(0, header.creation >>> 0);
+    view.setUint32(4, header.modification >>> 0);
+    view.setUint32(8, header.timescale >>> 0);
+    view.setUint32(12, duration >>> 0);
+    view.setUint32(16, header.rate || 0x00010000);
+    view.setUint16(20, header.volume || 0x0100);
+    payload.set(header.matrix.length === 36 ? header.matrix : defaultMatrix(), 32);
+    view.setUint32(92, header.nextTrack || 3);
+    return makeFullBox("mvhd", payload);
+  }
+
+  function makeTkhd(header, duration) {
+    const payload = new Uint8Array(80);
+    const view = viewOf(payload);
+    view.setUint32(0, header.creation >>> 0);
+    view.setUint32(4, header.modification >>> 0);
+    view.setUint32(8, header.trackId >>> 0);
+    view.setUint32(16, duration >>> 0);
+    view.setUint16(28, header.layer || 0);
+    view.setUint16(30, header.alternate || 0);
+    view.setUint16(32, header.volume || 0);
+    payload.set(header.matrix.length === 36 ? header.matrix : defaultMatrix(), 36);
+    view.setUint32(72, header.width >>> 0);
+    view.setUint32(76, header.height >>> 0);
+    const box = makeFullBox("tkhd", payload);
+    box[9] = 0;
+    box[10] = 0;
+    box[11] = 7;
+    return box;
+  }
+
+  function makeMdhd(header, duration) {
+    const payload = new Uint8Array(20);
+    const view = viewOf(payload);
+    view.setUint32(0, header.creation >>> 0);
+    view.setUint32(4, header.modification >>> 0);
+    view.setUint32(8, header.timescale >>> 0);
+    view.setUint32(12, duration >>> 0);
+    view.setUint16(16, header.language || 0x55c4);
+    return makeFullBox("mdhd", payload);
+  }
+
+  function defaultMatrix() {
+    const matrix = new Uint8Array(36);
+    const view = viewOf(matrix);
+    view.setUint32(0, 0x00010000);
+    view.setUint32(16, 0x00010000);
+    view.setUint32(32, 0x40000000);
+    return matrix;
+  }
+
+  function makeElst(duration) {
+    const payload = new Uint8Array(16);
+    const view = viewOf(payload);
+    view.setUint32(0, 1);
+    view.setUint32(4, duration >>> 0);
+    view.setInt32(8, 0);
+    view.setUint32(12, 0x00010000);
+    return makeBox("edts", makeFullBox("elst", payload));
   }
 
   function parseTrex(bytes, moovBoxes) {
@@ -341,7 +467,7 @@
   }
 
   function standardFtyp() {
-    const brands = ["isom", "iso2", "avc1", "mp41"];
+    const brands = ["isom", "iso2", "avc1", "mp41", "mp42"];
     const payload = new Uint8Array(8 + brands.length * 4);
     const view = viewOf(payload);
     payload.set([105, 115, 111, 109], 0);
@@ -373,11 +499,14 @@
     );
     const mdia = makeBox(
       "mdia",
-      concatBytes([writeDuration(bytes, track.mdhd, mediaDuration, "mdhd"), sliceBox(bytes, track.hdlr), minf])
+      concatBytes([makeMdhd(readMediaHeader(bytes, track.mdhd), mediaDuration), sliceBox(bytes, track.hdlr), minf])
     );
     return {
       movieDuration,
-      box: makeBox("trak", concatBytes([writeDuration(bytes, track.tkhd, movieDuration, "tkhd"), mdia])),
+      box: makeBox(
+        "trak",
+        concatBytes([makeTkhd(readTrackHeader(bytes, track.tkhd), movieDuration), makeElst(movieDuration), mdia])
+      ),
       data: concatBytes(track.samples.map((sample) => sample.data)),
     };
   }
@@ -393,15 +522,18 @@
     const mvhd = findBox(moovBoxes, "mvhd");
     const tracks = parseTracks(bytes, moov).filter((track) => track.stsd && track.mediaHeader && track.dinf);
     collectSamples(bytes, tracks, parseTrex(bytes, moovBoxes));
-    const ready = tracks.filter((track) => track.samples.length);
+    const ready = tracks
+      .filter((track) => track.samples.length)
+      .sort((a, b) => (a.handler === "vide" ? 0 : 1) - (b.handler === "vide" ? 0 : 1));
     if (!ready.length) throw new Error("No MP4 samples");
-    const movieTimescale = readTimescale(bytes, mvhd);
+    const movieHeader = readMovieHeader(bytes, mvhd);
+    const movieTimescale = movieHeader.timescale;
     const built = ready.map((track) => buildTrack(bytes, track, movieTimescale, 0));
     const movieDuration = Math.max(...built.map((track) => track.movieDuration));
     const ftypBytes = standardFtyp();
     const moovForSize = makeBox(
       "moov",
-      concatBytes([writeDuration(bytes, mvhd, movieDuration, "mvhd"), ...built.map((track) => track.box)])
+      concatBytes([makeMvhd(movieHeader, movieDuration), ...built.map((track) => track.box)])
     );
     let chunkOffset = ftypBytes.length + moovForSize.length + 8;
     const placed = ready.map((track) => {
@@ -411,7 +543,7 @@
     });
     const moovBytes = makeBox(
       "moov",
-      concatBytes([writeDuration(bytes, mvhd, movieDuration, "mvhd"), ...placed.map((track) => track.box)])
+      concatBytes([makeMvhd(movieHeader, movieDuration), ...placed.map((track) => track.box)])
     );
     const mdat = makeBox("mdat", concatBytes(placed.map((track) => track.data)));
     return concatBytes([ftypBytes, moovBytes, mdat]).buffer;

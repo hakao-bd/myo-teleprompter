@@ -1,10 +1,10 @@
-const CACHE = "myo-v30";
+const CACHE = "myo-v31";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=30",
-  "./mp4.js?v=30",
-  "./app.js?v=30",
+  "./styles.css?v=31",
+  "./mp4.js?v=31",
+  "./app.js?v=31",
   "./manifest.webmanifest",
   "./icon.svg",
 ];
@@ -26,6 +26,12 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((response) => {
+        const copy = response.clone();
+        caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
