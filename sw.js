@@ -1,9 +1,10 @@
-const CACHE = "myo-v27";
+const CACHE = "myo-v30";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=27",
-  "./app.js?v=27",
+  "./styles.css?v=30",
+  "./mp4.js?v=30",
+  "./app.js?v=30",
   "./manifest.webmanifest",
   "./icon.svg",
 ];

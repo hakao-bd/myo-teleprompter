@@ -40,5 +40,5 @@ GitHub Pages: push this repo, then enable Pages from the `main` branch root.
 ## Browser notes
 
 - Chrome, Edge, and Safari (recent) work best.
-- Videos save as **MP4** when the browser supports it. Older browsers may save WebM.
+- Videos save as a regular **MP4** file that phone editors can open. Older browsers may save WebM.
 - Recording needs HTTPS, except on `localhost`.

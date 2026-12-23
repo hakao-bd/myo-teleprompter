@@ -363,6 +363,110 @@
     return `myo-${stamp}.${extensionFor(mime)}`;
   }
 
+  function walkMp4Boxes(bytes, start, end, visit) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let offset = start;
+    while (offset + 8 <= end) {
+      let size = view.getUint32(offset);
+      const type = String.fromCharCode(bytes[offset + 4], bytes[offset + 5], bytes[offset + 6], bytes[offset + 7]);
+      let header = 8;
+      if (size === 1) {
+        if (offset + 16 > end) break;
+        size = Number(view.getBigUint64(offset + 8));
+        header = 16;
+      } else if (size === 0) {
+        size = end - offset;
+      }
+      if (size < header || offset + size > end) break;
+      const box = { type, offset, size, header, payload: offset + header };
+      visit(box);
+      if (["moov", "trak", "mdia", "minf", "stbl", "mvex"].includes(type)) {
+        walkMp4Boxes(bytes, box.payload, offset + size, visit);
+      }
+      offset += size;
+    }
+  }
+
+  function readMp4MovieSeconds(bytes) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let seconds = 0;
+    walkMp4Boxes(bytes, 0, bytes.length, (box) => {
+      if (box.type !== "mvhd") return;
+      const version = bytes[box.payload];
+      const timescale = version === 1 ? view.getUint32(box.payload + 20) : view.getUint32(box.payload + 12);
+      const duration = version === 1 ? Number(view.getBigUint64(box.payload + 24)) : view.getUint32(box.payload + 16);
+      if (timescale > 0) seconds = duration / timescale;
+    });
+    return seconds;
+  }
+
+  function patchMp4Duration(bytes, durationMs) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let movieScale = 1000;
+    walkMp4Boxes(bytes, 0, bytes.length, (box) => {
+      if (box.type !== "mvhd") return;
+      const version = bytes[box.payload];
+      movieScale = (version === 1 ? view.getUint32(box.payload + 20) : view.getUint32(box.payload + 12)) || 1000;
+    });
+    const movieDuration = Math.max(1, Math.round((durationMs * movieScale) / 1000));
+    walkMp4Boxes(bytes, 0, bytes.length, (box) => {
+      const version = bytes[box.payload];
+      if (box.type === "mvhd" || box.type === "mdhd") {
+        const timescale = (version === 1 ? view.getUint32(box.payload + 20) : view.getUint32(box.payload + 12)) || movieScale;
+        const duration = Math.max(1, Math.round((durationMs * timescale) / 1000));
+        if (version === 1) view.setBigUint64(box.payload + 24, BigInt(duration));
+        else view.setUint32(box.payload + 16, duration >>> 0);
+      } else if (box.type === "tkhd") {
+        if (version === 1) view.setBigUint64(box.payload + 28, BigInt(movieDuration));
+        else view.setUint32(box.payload + 20, movieDuration >>> 0);
+      } else if (box.type === "mehd") {
+        if (version === 1) view.setBigUint64(box.payload + 4, BigInt(movieDuration));
+        else view.setUint32(box.payload + 4, movieDuration >>> 0);
+      }
+    });
+    return bytes;
+  }
+
+  async function probeBlobDuration(blob) {
+    const url = URL.createObjectURL(blob);
+    const video = document.createElement("video");
+    video.preload = "metadata";
+    video.muted = true;
+    video.src = url;
+    try {
+      const duration = await new Promise((resolve) => {
+        const finish = () => resolve(video.duration);
+        video.addEventListener("loadedmetadata", finish, { once: true });
+        video.addEventListener("error", () => resolve(0), { once: true });
+        setTimeout(finish, 1500);
+      });
+      if (Number.isFinite(duration) && duration > 0.2) return duration;
+      video.currentTime = 1e7;
+      await new Promise((resolve) => {
+        const finish = () => resolve();
+        video.addEventListener("timeupdate", finish, { once: true });
+        setTimeout(finish, 800);
+      });
+      return Number.isFinite(video.duration) ? video.duration : 0;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  async function ensureRecordingDuration(blob, fallbackMs) {
+    const type = blob.type || "";
+    if (!type.includes("mp4") && !type.includes("quicktime")) return blob;
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const metaSeconds = readMp4MovieSeconds(bytes);
+    let seconds = metaSeconds;
+    if (!(seconds > 0.2)) seconds = await probeBlobDuration(blob);
+    if (!(seconds > 0.2) && fallbackMs > 200) seconds = fallbackMs / 1000;
+    if (!(seconds > 0.2)) return blob;
+    if (metaSeconds > 0.2 && Math.abs(metaSeconds - seconds) < 0.35) return blob;
+    patchMp4Duration(bytes, seconds * 1000);
+    return new Blob([bytes], { type: blob.type || "video/mp4" });
+  }
+
   function maxOffset() {
     return Math.max(0, prompterText.offsetHeight - prompter.clientHeight);
   }
@@ -812,7 +916,7 @@
     toast(t("saveOk"));
   }
 
-  function onRecorded() {
+  async function onRecorded() {
     const mime = (recorder && recorder.mimeType) || (chunks[0] && chunks[0].type) || "video/mp4";
     const blob = new Blob(chunks, { type: mime });
     stopLoop();
@@ -822,7 +926,16 @@
       toast(t("emptyRecord"));
       return;
     }
-    showRecordedVideo(blob);
+    let prepared = blob;
+    if ((blob.type || "").includes("mp4") && window.MyoMp4) {
+      try {
+        prepared = new Blob([MyoMp4.flatten(await blob.arrayBuffer())], { type: "video/mp4" });
+      } catch {
+        prepared = blob;
+      }
+    }
+    const fixed = await ensureRecordingDuration(prepared, recordedMs);
+    showRecordedVideo(fixed);
   }
 
   function queueRecorded() {
