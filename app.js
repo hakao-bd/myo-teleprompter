@@ -24,10 +24,14 @@
   const recStatus = $("rec-status");
   const recTime = $("rec-time");
   const recordBtn = $("btn-record");
-  const playBtn = $("btn-play");
-  const playLabel = $("play-label");
+  const recordLabel = $("record-label");
+  const cameraBtn = $("btn-camera");
+  const switchBtn = $("btn-switch");
+  const cameraOffEl = $("camera-off");
+  const doneMeta = $("done-meta");
   const playHint = $("play-hint");
   const studioSpeed = $("studio-speed");
+  const studioFont = $("studio-font");
   const progressBar = $("progress-bar");
   const toastEl = $("toast");
   const themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -40,24 +44,33 @@
       scriptPlaceholder: "এখানে স্ক্রিপ্ট পেস্ট করুন বা লিখুন…",
       speed: "গতি",
       font: "ফন্ট সাইজ",
+      fontShort: "ফন্ট",
+      fontSmaller: "ফন্ট ছোট",
+      fontLarger: "ফন্ট বড়",
       hint: "শুরু করলে ক্যামেরা ও মাইক অনুমতি চাইবে। Chrome বা Edge ব্যবহার করুন।",
       start: "শুরু করুন",
       starting: "ক্যামেরা চালু হচ্ছে…",
       studio: "রেকর্ডিং স্টুডিও",
       back: "ফিরে যান",
-      playHint: "প্লে চাপলে লেখা চলবে",
+      playHint: "রেকর্ড চাপলে লেখা ও ভিডিও চালু হবে",
       restart: "শুরু থেকে",
       slower: "ধীরে",
       faster: "দ্রুত",
-      play: "প্লে",
-      pause: "পজ",
-      againPlay: "আবার",
-      againPlayAria: "আবার চালু",
       recordStart: "রেকর্ড শুরু",
       recordStop: "রেকর্ড বন্ধ",
+      cameraOn: "ক্যামেরা চালু",
+      cameraOff: "ক্যামেরা বন্ধ",
+      cameraOffLabel: "ক্যামেরা বন্ধ",
+      cameraSwitch: "ক্যামেরা বদলান",
+      cameraWhileRecord: "রেকর্ডিং চলাকালীন ক্যামেরা বদলানো যায় না।",
+      cameraOnlyOne: "এই ডিভাইসে একটিই ক্যামেরা আছে।",
       doneTitle: "রেকর্ডিং শেষ",
       doneLead: "ভিডিও দেখে নিন, তারপর সেভ করুন।",
       save: "ভিডিও সেভ করুন",
+      saveFail: "ভিডিও সেভ হয়নি। আবার চেষ্টা করুন।",
+      saveOk: "ভিডিও সেভ হয়েছে।",
+      emptyRecord: "রেকর্ডিং খালি এসেছে। আবার রেকর্ড করুন।",
+      durationLabel: "সময়",
       again: "আবার রেকর্ড",
       themeLight: "লাইট থিম",
       themeDark: "ডার্ক থিম",
@@ -73,7 +86,7 @@
       cameraNoVideo: "ক্যামেরা ভিডিও পাওয়া যায়নি।",
       cameraNoPreview: "ক্যামেরা প্রিভিউ আসেনি।",
       sample:
-        "হ্যালো! আজ আমি এই টেলিপ্রম্পটার দিয়ে ভিডিও রেকর্ড করছি।\n\nলেখা উপরে উঠবে, আর আপনি ক্যামেরার দিকে তাকিয়ে পড়তে পারবেন।\n\nপ্লে চাপলে লেখা চলবে। পজ দিয়ে থামাতে পারবেন। গতি বাড়াতে + চাপুন, কমাতে − চাপুন।\n\nরেকর্ড করতে লাল বোতাম চাপুন। শেষ হলে আবার চাপুন।",
+        "হ্যালো! আজ আমি এই টেলিপ্রম্পটার দিয়ে ভিডিও রেকর্ড করছি।\n\nলেখা উপরে উঠবে, আর আপনি ক্যামেরার দিকে তাকিয়ে পড়তে পারবেন।\n\nরেকর্ড চাপলে লেখা চলবে আর ভিডিও রেকর্ড হবে। গতি বাড়াতে + চাপুন, কমাতে − চাপুন।\n\nশেষ হলে আবার রেকর্ড বোতাম চাপুন।",
     },
     en: {
       langGroup: "Language",
@@ -82,24 +95,33 @@
       scriptPlaceholder: "Paste or type your script here…",
       speed: "Speed",
       font: "Font size",
+      fontShort: "Font",
+      fontSmaller: "Smaller font",
+      fontLarger: "Larger font",
       hint: "Start will ask for camera and microphone access. Use Chrome or Edge.",
       start: "Start",
       starting: "Starting camera…",
       studio: "Recording studio",
       back: "Back",
-      playHint: "Press Play to scroll the text",
+      playHint: "Press Record to start the text and video",
       restart: "Restart from top",
       slower: "Slower",
       faster: "Faster",
-      play: "Play",
-      pause: "Pause",
-      againPlay: "Again",
-      againPlayAria: "Play again",
       recordStart: "Start recording",
       recordStop: "Stop recording",
+      cameraOn: "Turn camera on",
+      cameraOff: "Turn camera off",
+      cameraOffLabel: "Camera off",
+      cameraSwitch: "Switch camera",
+      cameraWhileRecord: "Camera cannot be switched while recording.",
+      cameraOnlyOne: "This device has only one camera.",
       doneTitle: "Recording finished",
       doneLead: "Review the video, then save it.",
       save: "Save video",
+      saveFail: "Could not save the video. Try again.",
+      saveOk: "Video saved.",
+      emptyRecord: "The recording was empty. Record again.",
+      durationLabel: "Duration",
       again: "Record again",
       themeLight: "Light theme",
       themeDark: "Dark theme",
@@ -115,7 +137,7 @@
       cameraNoVideo: "No camera video was received.",
       cameraNoPreview: "Camera preview did not start.",
       sample:
-        "Hello! Today I am recording a video with this teleprompter.\n\nThe text will scroll up, and you can read while looking at the camera.\n\nPress Play to start. Press Pause to stop. Use + to go faster and − to go slower.\n\nTap the red button to record. Tap it again when you are done.",
+        "Hello! Today I am recording a video with this teleprompter.\n\nThe text will scroll up, and you can read while looking at the camera.\n\nPress Record to start the text and the video. Use + to go faster and − to go slower.\n\nPress the record button again when you are done.",
     },
   };
 
@@ -137,6 +159,13 @@
   let resumeAfterDrag = false;
   let recTimerId = 0;
   let recStartedAt = 0;
+  let recordingBlob = null;
+  let cameraOn = true;
+  let facing = "user";
+  let cameraId = "";
+  let cameras = [];
+  let stoppingRecord = false;
+  let recordedMs = 0;
 
   function t(key) {
     return (I18N[lang] && I18N[lang][key]) || I18N.bn[key] || key;
@@ -154,6 +183,7 @@
     if (!err) return t("cameraFail");
     if (err.name === "NotAllowedError") return t("cameraDenied");
     if (err.name === "NotFoundError") return t("cameraMissing");
+    if (err.previewFailed) return t("cameraNoPreview");
     if (err.name === "NotReadableError") return t("cameraBusy");
     if (err.name === "OverconstrainedError") return t("cameraConstraint");
     return t("cameraFail");
@@ -206,11 +236,8 @@
       btn.setAttribute("aria-label", theme === "dark" ? t("themeLight") : t("themeDark"));
     });
     if (starting) startBtn.textContent = t("starting");
-    recordBtn.setAttribute(
-      "aria-label",
-      recorder && recorder.state === "recording" ? t("recordStop") : t("recordStart")
-    );
-    syncPlayBtn();
+    syncRecordBtn();
+    syncCameraBtn();
     syncScriptMeta();
   }
 
@@ -233,7 +260,6 @@
         setPrompterFont();
         offset = clampOffset(offset);
         applyOffset();
-        syncPlayBtn();
       }
     }
     applyI18n();
@@ -278,11 +304,23 @@
     );
   }
 
+  function fillRange(el) {
+    const min = Number(el.min);
+    const max = Number(el.max);
+    const value = Number(el.value);
+    const pct = max === min ? 0 : ((value - min) / (max - min)) * 100;
+    el.style.setProperty("--fill", `${pct}%`);
+  }
+
   function syncLabels() {
     speed = Number(speedEl.value);
     speedVal.textContent = speedEl.value;
     fontVal.textContent = fontEl.value;
     studioSpeed.textContent = String(speed);
+    if (studioFont) studioFont.textContent = fontEl.value;
+    scriptEl.style.fontSize = `${Math.min(26, Math.max(16, Number(fontEl.value) * 0.55))}px`;
+    fillRange(speedEl);
+    fillRange(fontEl);
   }
 
   function setSpeed(next) {
@@ -292,20 +330,37 @@
     saveState();
   }
 
+  function setFont(next) {
+    const size = Math.min(72, Math.max(20, next));
+    fontEl.value = String(size);
+    syncLabels();
+    setPrompterFont();
+    saveState();
+  }
+
   function pickMimeType() {
     const types = [
+      "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+      "video/mp4;codecs=avc1.4D401E,mp4a.40.2",
+      "video/mp4;codecs=avc1",
       "video/mp4",
-      "video/webm;codecs=vp9,opus",
       "video/webm;codecs=vp8,opus",
       "video/webm",
     ];
     if (!window.MediaRecorder) return "";
-    return types.find((t) => MediaRecorder.isTypeSupported(t)) || "";
+    return types.find((type) => MediaRecorder.isTypeSupported(type)) || "";
   }
 
   function extensionFor(mime) {
-    if (mime.includes("mp4")) return "mp4";
+    if ((mime || "").includes("mp4")) return "mp4";
     return "webm";
+  }
+
+  function recordingName(mime) {
+    const now = new Date();
+    const pad = (value) => String(value).padStart(2, "0");
+    const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+    return `myo-${stamp}.${extensionFor(mime)}`;
   }
 
   function maxOffset() {
@@ -326,27 +381,29 @@
     return maxOffset() > 0 && offset >= maxOffset();
   }
 
-  function syncPlayBtn() {
-    playBtn.classList.toggle("is-playing", scrolling);
-    playBtn.setAttribute("aria-pressed", scrolling ? "true" : "false");
-    if (scrolling) {
-      playBtn.setAttribute("aria-label", t("pause"));
-      playLabel.textContent = t("pause");
-      return;
-    }
-    if (atEnd()) {
-      playBtn.setAttribute("aria-label", t("againPlayAria"));
-      playLabel.textContent = t("againPlay");
-      return;
-    }
-    playBtn.setAttribute("aria-label", t("play"));
-    playLabel.textContent = t("play");
+  function isRecording() {
+    return !!(recorder && recorder.state === "recording");
+  }
+
+  function syncRecordBtn() {
+    const recording = isRecording();
+    recordBtn.classList.toggle("is-recording", recording);
+    recordBtn.setAttribute("aria-label", recording ? t("recordStop") : t("recordStart"));
+    recordLabel.textContent = recording ? t("recordStop") : t("recordStart");
+  }
+
+  function syncCameraBtn() {
+    cameraBtn.setAttribute("aria-pressed", cameraOn ? "true" : "false");
+    cameraBtn.setAttribute("aria-label", cameraOn ? t("cameraOff") : t("cameraOn"));
+    cameraOffEl.classList.toggle("hidden", cameraOn);
+    preview.classList.toggle("is-off", !cameraOn);
+    preview.classList.toggle("is-mirrored", facing === "user");
+    switchBtn.classList.toggle("hidden", cameras.length < 2);
   }
 
   function pauseScroll() {
     scrolling = false;
     lastTs = 0;
-    syncPlayBtn();
   }
 
   function resumeScroll() {
@@ -357,13 +414,6 @@
     scrolling = true;
     lastTs = 0;
     playHint.classList.add("hidden");
-    syncPlayBtn();
-  }
-
-  function togglePlay() {
-    if (screens.studio.hidden) return;
-    if (scrolling) pauseScroll();
-    else resumeScroll();
   }
 
   async function playPreview() {
@@ -384,35 +434,78 @@
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
-  async function getMedia() {
+  function videoConstraints() {
+    if (cameraId) return { deviceId: { exact: cameraId } };
     const mobile = window.matchMedia("(pointer: coarse)").matches;
-    const attempts = mobile
-      ? [
-          { audio: true, video: { facingMode: { ideal: "user" } } },
-          { audio: true, video: true },
-          { audio: false, video: true },
-        ]
-      : [
-          { audio: true, video: true },
-          { audio: false, video: true },
-        ];
+    if (mobile) return { facingMode: { ideal: facing } };
+    return true;
+  }
+
+  async function refreshCameras() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    cameras = devices.filter((device) => device.kind === "videoinput");
+    const current = stream && stream.getVideoTracks()[0];
+    const currentId = current && current.getSettings && current.getSettings().deviceId;
+    if (currentId) {
+      cameraId = currentId;
+      const index = cameras.findIndex((device) => device.deviceId === currentId);
+      if (index >= 0) cameraIndexSync(index);
+    }
+  }
+
+  function cameraIndexSync(index) {
+    const device = cameras[index];
+    if (!device) return;
+    cameraId = device.deviceId;
+    const label = (device.label || "").toLowerCase();
+    if (label.includes("back") || label.includes("rear") || label.includes("environment")) facing = "environment";
+    else if (label.includes("front") || label.includes("user") || label.includes("face")) facing = "user";
+  }
+
+  function liveVideo(media) {
+    return !!(media && media.getVideoTracks().some((track) => track.readyState === "live"));
+  }
+
+  async function tryGetUserMedia(constraints, tries) {
     let lastErr = null;
-    for (let i = 0; i < attempts.length; i += 1) {
+    const total = tries || 3;
+    for (let i = 0; i < total; i += 1) {
       try {
-        const media = await navigator.mediaDevices.getUserMedia(attempts[i]);
-        const liveVideo = media.getVideoTracks().some((track) => track.readyState === "live");
-        if (!liveVideo) {
-          media.getTracks().forEach((track) => track.stop());
-          throw Object.assign(new Error(t("cameraNoVideo")), { name: "NotFoundError" });
-        }
-        return media;
+        return await navigator.mediaDevices.getUserMedia(constraints);
       } catch (err) {
-        if (!lastErr || lastErr.name === "NotFoundError") lastErr = err;
+        lastErr = err;
         if (err && err.name === "NotAllowedError") throw err;
-        await wait(err && err.name === "NotReadableError" ? 1200 : 400);
+        await wait(err && (err.name === "NotReadableError" || err.name === "NotFoundError") ? 2200 : 400);
       }
     }
     throw lastErr || new Error(t("cameraFail"));
+  }
+
+  async function getMedia() {
+    const video = videoConstraints();
+    let videoStream = null;
+    let lastErr = null;
+    try {
+      videoStream = await tryGetUserMedia({ audio: false, video }, 4);
+    } catch (err) {
+      lastErr = err;
+      if (err && err.name === "NotAllowedError") throw err;
+      videoStream = await tryGetUserMedia({ audio: false, video: true }, 3);
+    }
+    if (!liveVideo(videoStream)) {
+      if (videoStream) videoStream.getTracks().forEach((track) => track.stop());
+      throw lastErr || Object.assign(new Error(t("cameraNoVideo")), { name: "NotFoundError" });
+    }
+
+    let audioTracks = [];
+    try {
+      const audioStream = await tryGetUserMedia({ audio: true, video: false }, 2);
+      audioTracks = audioStream.getAudioTracks();
+    } catch {
+      /* Record video even if the microphone cannot start with the camera. */
+    }
+    return new MediaStream([...videoStream.getVideoTracks(), ...audioTracks]);
   }
 
   async function openCamera() {
@@ -420,9 +513,12 @@
       throw new Error(t("noCameraApi"));
     }
     stream = await getMedia();
+    stream.getVideoTracks().forEach((track) => {
+      track.enabled = cameraOn;
+    });
     preview.srcObject = stream;
     await playPreview();
-    if (!preview.videoWidth) {
+    if (!preview.videoWidth && cameraOn) {
       await new Promise((resolve) => {
         const done = () => {
           preview.removeEventListener("loadeddata", done);
@@ -432,10 +528,12 @@
         setTimeout(done, 2500);
       });
     }
-    if (!preview.videoWidth) {
+    if (!preview.videoWidth && cameraOn) {
       stopCamera();
-      throw Object.assign(new Error(t("cameraNoPreview")), { name: "NotReadableError" });
+      throw Object.assign(new Error(t("cameraNoPreview")), { name: "NotReadableError", previewFailed: true });
     }
+    await refreshCameras();
+    syncCameraBtn();
   }
 
   function stopCamera() {
@@ -445,6 +543,56 @@
     }
     preview.pause();
     preview.srcObject = null;
+  }
+
+  function toggleCamera() {
+    if (!stream) return;
+    cameraOn = !cameraOn;
+    stream.getVideoTracks().forEach((track) => {
+      track.enabled = cameraOn;
+    });
+    syncCameraBtn();
+  }
+
+  async function switchCamera() {
+    if (isRecording()) {
+      toast(t("cameraWhileRecord"));
+      return;
+    }
+    const previousId = cameraId;
+    const previousFacing = facing;
+    await refreshCameras();
+    if (cameras.length < 2) {
+      toast(t("cameraOnlyOne"));
+      if (!stream) {
+        try {
+          await openCamera();
+        } catch (err) {
+          toast(cameraError(err));
+        }
+      }
+      return;
+    }
+    const currentIndex = Math.max(
+      0,
+      cameras.findIndex((device) => device.deviceId === cameraId)
+    );
+    cameraIndexSync((currentIndex + 1) % cameras.length);
+    stopCamera();
+    await wait(350);
+    try {
+      await openCamera();
+    } catch (err) {
+      toast(cameraError(err));
+      cameraId = previousId;
+      facing = previousFacing;
+      await wait(350);
+      try {
+        await openCamera();
+      } catch (retryErr) {
+        toast(cameraError(retryErr));
+      }
+    }
   }
 
   function setPrompterFont() {
@@ -463,7 +611,7 @@
     offset = 0;
     lastTs = 0;
     applyOffset();
-    pauseScroll();
+    if (!isRecording()) pauseScroll();
   }
 
   function tick(ts) {
@@ -505,6 +653,7 @@
   }
 
   function stopRecTimer() {
+    if (recStartedAt) recordedMs = Date.now() - recStartedAt;
     clearInterval(recTimerId);
     recTimerId = 0;
     recTime.textContent = "00:00";
@@ -516,10 +665,11 @@
       return;
     }
     chunks = [];
+    recordingBlob = null;
     const mimeType = pickMimeType();
     try {
       recorder = mimeType
-        ? new MediaRecorder(stream, { mimeType })
+        ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 2500000 })
         : new MediaRecorder(stream);
     } catch {
       recorder = new MediaRecorder(stream);
@@ -527,32 +677,82 @@
     recorder.ondataavailable = (e) => {
       if (e.data && e.data.size) chunks.push(e.data);
     };
-    recorder.onstop = onRecorded;
-    recorder.start(250);
-    recordBtn.classList.add("is-recording");
-    recordBtn.setAttribute("aria-label", t("recordStop"));
+    recorder.onerror = () => {
+      toast(t("noRecord"));
+    };
+    recorder.onstop = queueRecorded;
+    recorder.start();
+    recordedMs = 0;
+    resumeScroll();
+    syncRecordBtn();
     recStatus.classList.remove("hidden");
     startRecTimer();
   }
 
   function stopRecording() {
-    if (recorder && recorder.state !== "inactive") recorder.stop();
-    recordBtn.classList.remove("is-recording");
-    recordBtn.setAttribute("aria-label", t("recordStart"));
+    return new Promise((resolve) => {
+      if (!recorder || recorder.state === "inactive") {
+        resolve();
+        return;
+      }
+      const current = recorder;
+      const finish = () => resolve();
+      current.addEventListener("stop", finish, { once: true });
+      current.stop();
+    });
+  }
+
+  async function finishRecording() {
+    if (stoppingRecord) return;
+    stoppingRecord = true;
+    pauseScroll();
     recStatus.classList.add("hidden");
     stopRecTimer();
+    await stopRecording();
+    syncRecordBtn();
+    stoppingRecord = false;
+  }
+
+  function formatDuration(seconds) {
+    if (!Number.isFinite(seconds) || seconds <= 0) return "";
+    return `${t("durationLabel")} ${formatTime(Math.round(seconds))}`;
+  }
+
+  async function stabilizePlayback() {
+    if (Number.isFinite(playback.duration) && playback.duration > 0 && playback.duration !== Infinity) {
+      return playback.duration;
+    }
+    playback.currentTime = 1e7;
+    await new Promise((resolve) => {
+      const done = () => {
+        playback.removeEventListener("timeupdate", done);
+        resolve();
+      };
+      playback.addEventListener("timeupdate", done);
+      setTimeout(done, 800);
+    });
+    const duration = playback.duration;
+    playback.currentTime = 0;
+    return duration;
   }
 
   async function showRecordedVideo(blob) {
+    recordingBlob = blob;
     if (recordingUrl) URL.revokeObjectURL(recordingUrl);
     recordingUrl = URL.createObjectURL(blob);
     playback.pause();
     playback.removeAttribute("src");
     playback.src = recordingUrl;
     playback.load();
-    downloadBtn.href = recordingUrl;
-    downloadBtn.download = `myo-recording.${extensionFor(blob.type || "video/webm")}`;
     show("done");
+    await new Promise((resolve) => {
+      if (playback.readyState >= 1) resolve();
+      else playback.addEventListener("loadedmetadata", resolve, { once: true });
+      setTimeout(resolve, 1200);
+    });
+    const duration = await stabilizePlayback();
+    const shown = Number.isFinite(duration) && duration > 0.5 ? duration : recordedMs / 1000;
+    doneMeta.textContent = formatDuration(shown);
     try {
       await playback.play();
     } catch {
@@ -562,12 +762,71 @@
     }
   }
 
+  async function exportVideo() {
+    if (!recordingBlob || !recordingBlob.size) {
+      toast(t("saveFail"));
+      return;
+    }
+    const type = recordingBlob.type || "video/mp4";
+    const name = recordingName(type);
+    const file = new File([recordingBlob], name, { type });
+
+    if (window.showSaveFilePicker) {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: name,
+          types: [
+            {
+              description: "Video",
+              accept: { [type.split(";")[0]]: [`.${extensionFor(type)}`] },
+            },
+          ],
+        });
+        const writable = await handle.createWritable();
+        await writable.write(recordingBlob);
+        await writable.close();
+        toast(t("saveOk"));
+        return;
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+    }
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: name });
+        return;
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+    }
+
+    const url = recordingUrl || URL.createObjectURL(recordingBlob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    link.rel = "noopener";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    toast(t("saveOk"));
+  }
+
   function onRecorded() {
-    const mime = (recorder && recorder.mimeType) || chunks[0]?.type || "video/webm";
+    const mime = (recorder && recorder.mimeType) || (chunks[0] && chunks[0].type) || "video/mp4";
     const blob = new Blob(chunks, { type: mime });
     stopLoop();
     stopCamera();
+    if (!blob.size) {
+      show("home");
+      toast(t("emptyRecord"));
+      return;
+    }
     showRecordedVideo(blob);
+  }
+
+  function queueRecorded() {
+    setTimeout(onRecorded, 80);
   }
 
   async function enterStudio() {
@@ -595,15 +854,25 @@
       startBtn.disabled = !scriptEl.value.trim();
       startBtn.textContent = t("start");
     }
+    cameraOn = true;
     resetScroll();
     startLoop();
+    syncRecordBtn();
+    syncCameraBtn();
   }
 
-  function leaveStudio() {
-    if (recorder && recorder.state === "recording") stopRecording();
+  async function leaveStudio() {
+    if (isRecording()) {
+      recorder.onstop = null;
+      await stopRecording();
+      recorder = null;
+      chunks = [];
+    }
     stopLoop();
     stopCamera();
     pauseScroll();
+    recStatus.classList.add("hidden");
+    stopRecTimer();
     show("home");
   }
 
@@ -622,7 +891,6 @@
     if (!dragging) return;
     offset = clampOffset(dragStartOffset - (e.clientY - dragStartY));
     applyOffset();
-    if (!scrolling) syncPlayBtn();
   }
 
   function onPointerUp(e) {
@@ -651,7 +919,6 @@
       offset = clampOffset(offset + e.deltaY);
       applyOffset();
       lastTs = 0;
-      if (!scrolling) syncPlayBtn();
     },
     { passive: false }
   );
@@ -663,13 +930,21 @@
     show("home");
   });
   $("btn-restart").addEventListener("click", restartFromTop);
-  playBtn.addEventListener("click", togglePlay);
+  cameraBtn.addEventListener("click", toggleCamera);
+  switchBtn.addEventListener("click", switchCamera);
+  downloadBtn.addEventListener("click", exportVideo);
 
   $("btn-slower").addEventListener("click", () => setSpeed(speed - 8));
   $("btn-faster").addEventListener("click", () => setSpeed(speed + 8));
+  $("btn-speed-minus").addEventListener("click", () => setSpeed(speed - 8));
+  $("btn-speed-plus").addEventListener("click", () => setSpeed(speed + 8));
+  $("btn-font-down").addEventListener("click", () => setFont(Number(fontEl.value) - 2));
+  $("btn-font-up").addEventListener("click", () => setFont(Number(fontEl.value) + 2));
+  $("btn-font-minus").addEventListener("click", () => setFont(Number(fontEl.value) - 2));
+  $("btn-font-plus").addEventListener("click", () => setFont(Number(fontEl.value) + 2));
 
   recordBtn.addEventListener("click", () => {
-    if (recorder && recorder.state === "recording") stopRecording();
+    if (isRecording()) finishRecording();
     else startRecording();
   });
 
@@ -686,6 +961,7 @@
   });
   fontEl.addEventListener("input", () => {
     syncLabels();
+    setPrompterFont();
     saveState();
   });
   scriptEl.addEventListener("input", () => {
@@ -698,7 +974,8 @@
     if (e.code === "Space") {
       if (e.target.closest("button, a, input, textarea")) return;
       e.preventDefault();
-      togglePlay();
+      if (isRecording()) finishRecording();
+      else startRecording();
     } else if (e.key === "ArrowUp" || e.key === "+") {
       e.preventDefault();
       setSpeed(speed + 8);
@@ -723,5 +1000,6 @@
   }
 
   loadState();
-  syncPlayBtn();
+  syncRecordBtn();
+  syncCameraBtn();
 })();

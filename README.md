@@ -9,9 +9,9 @@ No account. No server. Video stays on your device.
 1. Open the site (HTTPS or `localhost`). The app starts in Bangla with the dark theme. Use **বাংলা / EN** to switch language, and the sun/moon button to switch theme.
 2. Paste or type your script.
 3. Tap **শুরু করুন** / **Start** and allow camera + microphone.
-4. Tap **প্লে** / **Play** when you are ready. The text stays still until then. Use **পজ** / **Pause**, **+ / −** for speed, and the restart button to go back to the top.
-5. Tap the red button to record. Tap again to stop.
-6. Preview and save the video.
+4. Use the camera button to turn the camera on or off, and the switch button to change cameras.
+5. Tap **রেকর্ড শুরু** / **Start recording**. The text and video start together. Tap again to stop.
+6. Preview and save the video. On phones, Save may open the share sheet.
 
 On a phone, use **Add to Home Screen** for an app-like window.
 
@@ -40,5 +40,5 @@ GitHub Pages: push this repo, then enable Pages from the `main` branch root.
 ## Browser notes
 
 - Chrome, Edge, and Safari (recent) work best.
-- iPhone Safari usually saves **MP4**. Chrome usually saves **WebM**.
+- Videos save as **MP4** when the browser supports it. Older browsers may save WebM.
 - Recording needs HTTPS, except on `localhost`.
