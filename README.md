@@ -6,10 +6,10 @@ No account. No server. Video stays on your device.
 
 ## Use
 
-1. Open the site (HTTPS or `localhost`).
+1. Open the site (HTTPS or `localhost`). The app starts in Bangla with the dark theme. Use **বাংলা / EN** to switch language, and the sun/moon button to switch theme.
 2. Paste or type your script.
-3. Tap **শুরু করুন** and allow camera + microphone.
-4. Read while the text scrolls. Use **+ / −** for speed and **পজ** to pause.
+3. Tap **শুরু করুন** / **Start** and allow camera + microphone.
+4. Tap **প্লে** / **Play** when you are ready. The text stays still until then. Use **পজ** / **Pause**, **+ / −** for speed, and the restart button to go back to the top.
 5. Tap the red button to record. Tap again to stop.
 6. Preview and save the video.
 

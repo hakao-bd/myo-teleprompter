@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="bn" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -11,24 +11,46 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=20" />
+  <script>
+    try {
+      const saved = JSON.parse(localStorage.getItem("myo-teleprompter") || "{}");
+      document.documentElement.dataset.theme = saved.theme === "light" ? "light" : "dark";
+      document.documentElement.lang = saved.lang === "en" ? "en" : "bn";
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <div id="app">
-    <!-- Home: write script -->
     <section id="screen-home" class="screen" aria-labelledby="home-title">
       <header class="topbar">
         <div>
           <p class="brand">Myo</p>
           <h1 id="home-title">Teleprompter</h1>
         </div>
-        <p class="badge">Free</p>
+        <div class="topbar-end">
+          <div class="lang-switch" role="group" data-i18n-aria="langGroup">
+            <button type="button" data-lang="bn" aria-pressed="true">বাংলা</button>
+            <button type="button" data-lang="en" aria-pressed="false">EN</button>
+          </div>
+          <button type="button" class="theme-toggle" data-theme-toggle aria-label="লাইট থিম">
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5A7.5 7.5 0 1 0 19.5 15 6 6 0 0 1 15 4.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          </button>
+          <p class="badge">Free</p>
+        </div>
       </header>
 
-      <label class="label" for="script">আপনার লেখা</label>
+      <p class="lead" data-i18n="lead">লেখা দিন, ক্যামেরার সামনে পড়ুন, ভিডিও রেকর্ড করুন।</p>
+
+      <div class="script-head">
+        <label class="label" for="script" data-i18n="scriptLabel">আপনার লেখা</label>
+        <p id="script-meta" class="meta">০ শব্দ</p>
+      </div>
       <textarea
         id="script"
         class="script"
+        data-i18n-placeholder="scriptPlaceholder"
         placeholder="এখানে স্ক্রিপ্ট পেস্ট করুন বা লিখুন…"
         rows="8"
         spellcheck="true"
@@ -36,24 +58,23 @@
 
       <div class="controls-grid">
         <label class="slider-field">
-          <span>গতি <strong id="speed-val">40</strong></span>
+          <span><span data-i18n="speed">গতি</span> <strong id="speed-val">40</strong></span>
           <input id="speed" type="range" min="10" max="120" value="40" />
         </label>
         <label class="slider-field">
-          <span>ফন্ট সাইজ <strong id="font-val">32</strong></span>
+          <span><span data-i18n="font">ফন্ট সাইজ</span> <strong id="font-val">32</strong></span>
           <input id="font" type="range" min="20" max="72" value="32" />
         </label>
       </div>
 
-      <p class="hint">শুরু করলে ক্যামেরা ও মাইক অনুমতি চাইবে। Chrome বা Edge ব্যবহার করুন। Cursor-এর ভিতরের ব্রাউজারে ক্যামেরা প্রিভিউ নাও আসতে পারে।</p>
+      <p class="hint" data-i18n="hint">শুরু করলে ক্যামেরা ও মাইক অনুমতি চাইবে। Chrome বা Edge ব্যবহার করুন।</p>
 
       <div class="home-actions">
-        <button id="btn-start" class="btn btn-primary" type="button">শুরু করুন</button>
+        <button id="btn-start" class="btn btn-primary" type="button" data-i18n="start">শুরু করুন</button>
       </div>
     </section>
 
-    <!-- Studio: camera + scrolling text -->
-    <section id="screen-studio" class="screen hidden" aria-label="Recording studio" hidden>
+    <section id="screen-studio" class="screen hidden" data-i18n-aria="studio" aria-label="রেকর্ডিং স্টুডিও" hidden>
       <video id="preview" class="preview" playsinline muted autoplay disablepictureinpicture></video>
       <div class="scrim" aria-hidden="true"></div>
       <div class="guide" aria-hidden="true"></div>
@@ -63,37 +84,81 @@
       </div>
 
       <div class="studio-top">
-        <button id="btn-back" class="btn btn-ghost" type="button">ফিরে যান</button>
-        <span id="rec-status" class="rec-status hidden">● রেকর্ড হচ্ছে</span>
+        <button id="btn-back" class="btn btn-icon" type="button" data-i18n-aria="back" aria-label="ফিরে যান">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="back">ফিরে যান</span>
+        </button>
+        <div class="studio-tools">
+          <div class="lang-switch lang-switch-studio" role="group" data-i18n-aria="langGroup">
+            <button type="button" data-lang="bn" aria-pressed="true">বাংলা</button>
+            <button type="button" data-lang="en" aria-pressed="false">EN</button>
+          </div>
+          <button type="button" class="theme-toggle theme-toggle-studio" data-theme-toggle aria-label="লাইট থিম">
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5A7.5 7.5 0 1 0 19.5 15 6 6 0 0 1 15 4.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          </button>
+          <span id="rec-status" class="rec-status hidden">
+            <i></i>
+            <span id="rec-time">00:00</span>
+          </span>
+        </div>
       </div>
 
+      <p id="play-hint" class="play-hint" data-i18n="playHint">প্লে চাপলে লেখা চলবে</p>
+
       <div class="studio-bottom">
-        <div class="studio-row">
-          <button id="btn-slower" class="btn btn-round" type="button" aria-label="ধীরে">−</button>
-          <button id="btn-pause" class="btn btn-round" type="button">পজ</button>
-          <button id="btn-faster" class="btn btn-round" type="button" aria-label="দ্রুত">+</button>
-        </div>
-        <div class="studio-row">
-          <button id="btn-record" class="btn btn-record" type="button" aria-label="রেকর্ড">●</button>
+        <div class="dock">
+          <div class="progress" aria-hidden="true">
+            <span id="progress-bar"></span>
+          </div>
+          <button id="btn-restart" class="btn btn-tool" type="button" data-i18n-aria="restart" aria-label="শুরু থেকে">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 5v5h5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="speed-step" role="group" data-i18n-aria="speed" aria-label="গতি">
+            <button id="btn-slower" class="btn btn-tool" type="button" data-i18n-aria="slower" aria-label="ধীরে">−</button>
+            <span id="studio-speed">40</span>
+            <button id="btn-faster" class="btn btn-tool" type="button" data-i18n-aria="faster" aria-label="দ্রুত">+</button>
+          </div>
+          <button id="btn-play" class="btn btn-play" type="button" aria-label="প্লে" aria-pressed="false">
+            <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+            <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zm6.6 0H17v14h-3.4z" fill="currentColor"/></svg>
+            <span id="play-label">প্লে</span>
+          </button>
+          <button id="btn-record" class="btn btn-record" type="button" aria-label="রেকর্ড শুরু">
+            <span class="rec-dot"></span>
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- Done: preview + download -->
     <section id="screen-done" class="screen hidden" aria-labelledby="done-title" hidden>
       <header class="topbar">
         <div>
           <p class="brand">Myo</p>
-          <h1 id="done-title">রেকর্ডিং শেষ</h1>
+          <h1 id="done-title" data-i18n="doneTitle">রেকর্ডিং শেষ</h1>
+        </div>
+        <div class="topbar-end">
+          <div class="lang-switch" role="group" data-i18n-aria="langGroup">
+            <button type="button" data-lang="bn" aria-pressed="true">বাংলা</button>
+            <button type="button" data-lang="en" aria-pressed="false">EN</button>
+          </div>
+          <button type="button" class="theme-toggle" data-theme-toggle aria-label="লাইট থিম">
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5A7.5 7.5 0 1 0 19.5 15 6 6 0 0 1 15 4.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          </button>
+          <p class="badge">Free</p>
         </div>
       </header>
+      <p class="lead" data-i18n="doneLead">ভিডিও দেখে নিন, তারপর সেভ করুন।</p>
       <video id="playback" class="playback" controls playsinline preload="auto"></video>
-      <a id="btn-download" class="btn btn-primary" download="myo-recording.webm">ভিডিও সেভ করুন</a>
-      <button id="btn-again" class="btn btn-ghost" type="button">আবার রেকর্ড</button>
+      <div class="done-actions">
+        <a id="btn-download" class="btn btn-primary" download="myo-recording.webm" data-i18n="save">ভিডিও সেভ করুন</a>
+        <button id="btn-again" class="btn btn-secondary" type="button" data-i18n="again">আবার রেকর্ড</button>
+      </div>
     </section>
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>
